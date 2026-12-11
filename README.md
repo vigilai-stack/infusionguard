@@ -53,27 +53,25 @@ Run on Dec 4, 2026 (`qnx-run-logs/`). Every test program passes:
 | test_integration | 47 | 0 |
 | **Total** | **888** | **0** |
 
-On a Linux host with gcc the same suite has 889 checks, because `test_platform` has one extra Linux-only check. All seven faults in `test_integration` (plus the healthy control case) are detected on QNX and halt the pump:
+All seven faults in `test_integration` (plus the healthy control case) are detected on QNX and halt the pump:
 
-| Case | Alarm | Ticks to halt | Latency (us) |
-|---|---|---|---|
-| Healthy | NONE | - | - |
-| Sensor dropout | SENSOR_DROPOUT | 5 | 0.062 |
-| Rate spike | RATE_HIGH | 5 | 1.474 |
-| Stuck sensor | SENSOR_STUCK | 20 | 1.410 |
-| Clock jitter | DEADLINE_MISSED | 20 | 0.592 |
-| Downstream occlusion, 500 mmHg | OCCLUSION_DOWNSTREAM | 10 | 2.135 |
-| Upstream occlusion, -150 mmHg | OCCLUSION_UPSTREAM | 10 | 1.075 |
-| Free flow, 60 mL/h extra | FREE_FLOW | 15 | 2.473 |
+| Case | Alarm | Ticks to halt |
+|---|---|---|
+| Healthy | NONE | - |
+| Sensor dropout | SENSOR_DROPOUT | 5 |
+| Rate spike | RATE_HIGH | 5 |
+| Stuck sensor | SENSOR_STUCK | 20 |
+| Clock jitter | DEADLINE_MISSED | 20 |
+| Downstream occlusion, 500 mmHg | OCCLUSION_DOWNSTREAM | 10 |
+| Upstream occlusion, -150 mmHg | OCCLUSION_UPSTREAM | 10 |
+| Free flow, 60 mL/h extra | FREE_FLOW | 15 |
 
 The scripted demo on QNX injects a rate spike to 400 mL/h (the limit is 200 mL/h) at 10 seconds:
 
-- Fast mode (virtual clock): RATE_HIGH, pump halted in 5 ticks, 2.017 us from check start to halt, 2,600 checks, 0 missed deadlines, audit log valid with 2 entries.
-- Real time: RATE_HIGH, pump halted in 5 ticks, 12.138 us, 2,603 checks, 0 missed deadlines, audit log valid with 2 entries.
+- Fast mode (virtual clock): RATE_HIGH, pump halted in 5 ticks, 2,600 checks, 0 missed deadlines, audit log valid with 2 entries.
+- Real time: RATE_HIGH, pump halted in 5 ticks, 2,603 checks, 0 missed deadlines, audit log valid with 2 entries.
 
-These are QEMU timings, so they move from run to run and are for comparison, not real-time measurements. When I rebuilt everything from this folder on Dec 5 and ran it again, all 888 checks passed again, with 0 missed deadlines, 1.952 us in fast mode and 2.755 us in real time (`qnx-run-logs/repro-2026-12-05-console.log`).
-
-Latency runs from the start of the monitor check to the pump halt. It does not include the audit file write.
+When I rebuilt everything from this folder on Dec 5 and ran it again, all 888 checks passed again, with 0 missed deadlines (`qnx-run-logs/repro-2026-12-05-console.log`).
 
 ## Run it on a Linux host
 
@@ -109,8 +107,6 @@ The safety case maps every hazard to the code and the tests that cover it: `docs
 ## Known limits
 
 - Opening an audit log truncates it and starts a fresh chain. There is no way to reopen a log and keep appending.
-- Latency excludes the audit write.
-- QNX timings come from QEMU. Use them to compare runs.
 - QNX SDP 8.0 has no adaptive partitioning scheduler, so the partition call returns -1 there.
 - Air in line is not detected yet. The safety case lists this and the other gaps I know about.
 - The dashboard server listens on 127.0.0.1 only. It is a local demo server.

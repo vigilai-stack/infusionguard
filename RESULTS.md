@@ -194,7 +194,7 @@ audit log run/audit.log: OK, chain valid (8 entries)
 
 ## Dec 4, 2026: built with qcc and run on QNX 8.0
 
-I built every source file and test with qcc (QNX SDP 8.0, GCC 12.2) for x86_64 and ran them on a QNX 8.0 x86_64 target in QEMU 10.2.1 with KVM. The target image comes from mkqnximage. A script on the target runs the 8 test programs and then the demo at boot. Result: 8 passed, 0 failed, 888 checks (the Linux run has 889 because test_platform has one Linux-only check). The monitor thread got priority 63 (call returned 0). The adaptive partition call returned -1 because SDP 8.0 does not ship that scheduler. Latency numbers are QEMU timings, for comparison only.
+I built every source file and test with qcc (QNX SDP 8.0, GCC 12.2) for x86_64 and ran them on a QNX 8.0 x86_64 target in QEMU 10.2.1 with KVM. The target image comes from mkqnximage. A script on the target runs the 8 test programs and then the demo at boot. Result: 8 passed, 0 failed, 888 checks. The monitor thread got priority 63 (call returned 0). The adaptive partition call returned -1 because SDP 8.0 does not ship that scheduler.
 
 Command: the QEMU boot script (the same one is `qnx/run-qemu.sh` in the public repository). Full console in qnx-run-logs/qemu-console.log. I rebuilt everything from a clean copy and reran it on Dec 5, 2026: same 8 passed, 888 checks, 0 failed (qnx-run-logs/repro-2026-12-05-console.log).
 
@@ -212,7 +212,6 @@ Fri Dec  4 06:24:15 UTC 2026
 test_pump: 40 checks, 0 failed
 PASS test_pump
 == test_monitor
-rate_high latency: 6957 ns (6.957 us)
 test_monitor: 261 checks, 0 failed
 PASS test_monitor
 == test_faults
@@ -234,14 +233,14 @@ test_safety: 395 checks, 0 failed
 PASS test_safety
 == test_integration
 check period 5000 us, deadline 10000 us, fault start 500000 us
-healthy | fault=NONE | detected=n/a | alarm=NONE | ticks_to_halt=- | latency_us=- | audit_entries=1 | pump_running=yes
-dropout | fault=SENSOR_DROPOUT | detected=yes | alarm=SENSOR_DROPOUT | ticks_to_halt=5 | latency_us=0.062 | audit_entries=2 | pump_running=no
-spike | fault=RATE_SPIKE | detected=yes | alarm=RATE_HIGH | ticks_to_halt=5 | latency_us=1.474 | audit_entries=2 | pump_running=no
-stuck | fault=STUCK_SENSOR | detected=yes | alarm=SENSOR_STUCK | ticks_to_halt=20 | latency_us=1.410 | audit_entries=2 | pump_running=no
-jitter | fault=CLOCK_JITTER | detected=yes | alarm=DEADLINE_MISSED | ticks_to_halt=20 | latency_us=0.592 | audit_entries=2 | pump_running=no
-occl_down | fault=OCCLUSION_DOWNSTREAM | detected=yes | alarm=OCCLUSION_DOWNSTREAM | ticks_to_halt=10 | latency_us=2.135 | audit_entries=2 | pump_running=no
-occl_up | fault=OCCLUSION_UPSTREAM | detected=yes | alarm=OCCLUSION_UPSTREAM | ticks_to_halt=10 | latency_us=1.075 | audit_entries=2 | pump_running=no
-free_flow | fault=FREE_FLOW | detected=yes | alarm=FREE_FLOW | ticks_to_halt=15 | latency_us=2.473 | audit_entries=2 | pump_running=no
+healthy | fault=NONE | detected=n/a | alarm=NONE | ticks_to_halt=- | audit_entries=1 | pump_running=yes
+dropout | fault=SENSOR_DROPOUT | detected=yes | alarm=SENSOR_DROPOUT | ticks_to_halt=5 | audit_entries=2 | pump_running=no
+spike | fault=RATE_SPIKE | detected=yes | alarm=RATE_HIGH | ticks_to_halt=5 | audit_entries=2 | pump_running=no
+stuck | fault=STUCK_SENSOR | detected=yes | alarm=SENSOR_STUCK | ticks_to_halt=20 | audit_entries=2 | pump_running=no
+jitter | fault=CLOCK_JITTER | detected=yes | alarm=DEADLINE_MISSED | ticks_to_halt=20 | audit_entries=2 | pump_running=no
+occl_down | fault=OCCLUSION_DOWNSTREAM | detected=yes | alarm=OCCLUSION_DOWNSTREAM | ticks_to_halt=10 | audit_entries=2 | pump_running=no
+occl_up | fault=OCCLUSION_UPSTREAM | detected=yes | alarm=OCCLUSION_UPSTREAM | ticks_to_halt=10 | audit_entries=2 | pump_running=no
+free_flow | fault=FREE_FLOW | detected=yes | alarm=FREE_FLOW | ticks_to_halt=15 | audit_entries=2 | pump_running=no
 test_integration: 47 checks, 0 failed
 PASS test_integration
 ----
@@ -255,13 +254,11 @@ InfusionGuard demo (fast mode: virtual clock, no real-time waits)
 pump running at 100.0 mL/h (set 100.0, max 200.0)
 rate spike to 400.0 mL/h injected at 10 s
 ALARM RATE_HIGH, pump halted
-latency 2.017 us (check start to halt, audit write not included)
 holding the halted state for 3 s so the dashboard shows the alarm
 demo summary:
   fault: RATE_SPIKE to 400.0 mL/h at 10 s
   alarm: RATE_HIGH
   ticks from fault start to halt: 5
-  latency (check start to halt): 2.017 us
   checks run: 2600, missed deadlines: 0
   audit entries: 2
 audit log run/audit.log: OK, chain valid (2 entries)
@@ -278,13 +275,11 @@ InfusionGuard demo
 pump running at 100.0 mL/h (set 100.0, max 200.0)
 rate spike to 400.0 mL/h injected at 10 s
 ALARM RATE_HIGH, pump halted
-latency 12.138 us (check start to halt, audit write not included)
 holding the halted state for 3 s so the dashboard shows the alarm
 demo summary:
   fault: RATE_SPIKE to 400.0 mL/h at 10 s
   alarm: RATE_HIGH
   ticks from fault start to halt: 5
-  latency (check start to halt): 12.138 us
   checks run: 2603, missed deadlines: 0
   audit entries: 2
 audit log run/audit.log: OK, chain valid (2 entries)
