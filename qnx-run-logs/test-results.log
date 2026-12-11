@@ -1,0 +1,94 @@
+InfusionGuard on QNX 8.0 (x86_64, QEMU 10.2.1 with KVM, run Dec 4, 2026 12:24 AM CT)
+Image: mkqnximage --type=qemu --arch=x86_64 (QNX SDP 8.0), binaries built with qcc -Vgcc_ntox86_64
+Full serial console: qemu-console.log
+
+IG-BEGIN
+== uname -a
+QNX infusionguard 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+== date
+Fri Dec  4 06:24:15 UTC 2026
+== test_pump
+test_pump: 40 checks, 0 failed
+PASS test_pump
+== test_monitor
+rate_high latency: 6957 ns (6.957 us)
+test_monitor: 261 checks, 0 failed
+PASS test_monitor
+== test_faults
+test_faults: 95 checks, 0 failed
+PASS test_faults
+== test_audit
+test_audit: 33 checks, 0 failed
+PASS test_audit
+== test_sha256
+test_sha256: 7 checks, 0 failed
+PASS test_sha256
+== test_platform
+set_monitor_priority returned 0
+adaptive_partition returned -1
+test_platform: 10 checks, 0 failed
+PASS test_platform
+== test_safety
+test_safety: 395 checks, 0 failed
+PASS test_safety
+== test_integration
+check period 5000 us, deadline 10000 us, fault start 500000 us
+healthy | fault=NONE | detected=n/a | alarm=NONE | ticks_to_halt=- | latency_us=- | audit_entries=1 | pump_running=yes
+dropout | fault=SENSOR_DROPOUT | detected=yes | alarm=SENSOR_DROPOUT | ticks_to_halt=5 | latency_us=0.062 | audit_entries=2 | pump_running=no
+spike | fault=RATE_SPIKE | detected=yes | alarm=RATE_HIGH | ticks_to_halt=5 | latency_us=1.474 | audit_entries=2 | pump_running=no
+stuck | fault=STUCK_SENSOR | detected=yes | alarm=SENSOR_STUCK | ticks_to_halt=20 | latency_us=1.410 | audit_entries=2 | pump_running=no
+jitter | fault=CLOCK_JITTER | detected=yes | alarm=DEADLINE_MISSED | ticks_to_halt=20 | latency_us=0.592 | audit_entries=2 | pump_running=no
+occl_down | fault=OCCLUSION_DOWNSTREAM | detected=yes | alarm=OCCLUSION_DOWNSTREAM | ticks_to_halt=10 | latency_us=2.135 | audit_entries=2 | pump_running=no
+occl_up | fault=OCCLUSION_UPSTREAM | detected=yes | alarm=OCCLUSION_UPSTREAM | ticks_to_halt=10 | latency_us=1.075 | audit_entries=2 | pump_running=no
+free_flow | fault=FREE_FLOW | detected=yes | alarm=FREE_FLOW | ticks_to_halt=15 | latency_us=2.473 | audit_entries=2 | pump_running=no
+test_integration: 47 checks, 0 failed
+PASS test_integration
+----
+IG-TESTS: 8 passed, 0 failed
+== infusionguard demo --fast
+dashboard: http://127.0.0.1:8080/dashboard/index.html
+monitor thread: ig_platform_set_monitor_priority returned 0
+monitor thread: ig_platform_adaptive_partition returned -1
+monitor thread: no adaptive partition on this host
+InfusionGuard demo (fast mode: virtual clock, no real-time waits)
+pump running at 100.0 mL/h (set 100.0, max 200.0)
+rate spike to 400.0 mL/h injected at 10 s
+ALARM RATE_HIGH, pump halted
+latency 2.017 us (check start to halt, audit write not included)
+holding the halted state for 3 s so the dashboard shows the alarm
+demo summary:
+  fault: RATE_SPIKE to 400.0 mL/h at 10 s
+  alarm: RATE_HIGH
+  ticks from fault start to halt: 5
+  latency (check start to halt): 2.017 us
+  checks run: 2600, missed deadlines: 0
+  audit entries: 2
+audit log run/audit.log: OK, chain valid (2 entries)
+IG-DEMO-FAST-EXIT: 0
+== infusionguard verify run/audit.log (fast run)
+audit log run/audit.log: OK, 2 entries, hash chain valid
+IG-VERIFY-FAST-EXIT: 0
+== infusionguard demo (real time)
+dashboard: http://127.0.0.1:8080/dashboard/index.html
+monitor thread: ig_platform_set_monitor_priority returned 0
+monitor thread: ig_platform_adaptive_partition returned -1
+monitor thread: no adaptive partition on this host
+InfusionGuard demo
+pump running at 100.0 mL/h (set 100.0, max 200.0)
+rate spike to 400.0 mL/h injected at 10 s
+ALARM RATE_HIGH, pump halted
+latency 12.138 us (check start to halt, audit write not included)
+holding the halted state for 3 s so the dashboard shows the alarm
+demo summary:
+  fault: RATE_SPIKE to 400.0 mL/h at 10 s
+  alarm: RATE_HIGH
+  ticks from fault start to halt: 5
+  latency (check start to halt): 12.138 us
+  checks run: 2603, missed deadlines: 0
+  audit entries: 2
+audit log run/audit.log: OK, chain valid (2 entries)
+IG-DEMO-EXIT: 0
+== infusionguard verify run/audit.log (real-time run)
+audit log run/audit.log: OK, 2 entries, hash chain valid
+IG-VERIFY-EXIT: 0
+IG-ALL-DONE

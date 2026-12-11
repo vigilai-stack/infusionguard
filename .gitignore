@@ -1,0 +1,5 @@
+# Build outputs, VM images and demo output stay out of the repository
+qnx-out/
+qnx-vm/
+run/
+*.o

@@ -1,0 +1,70 @@
+# Sangeeta Sinha | VigilAI Solutions LLC
+# QNX build, QNX SDP 8.0, qcc (GCC 12.2). Load the QNX environment first:
+#   Windows (cmd):  C:\Users\<you>\qnx800\qnxsdp-env.bat
+#   Linux:          source ~/qnx800/qnxsdp-env.sh
+# Then:
+#   make -f Makefile.qnx ARCH=x86_64 OUTDIR=qnx-out/x86_64
+#   make -f Makefile.qnx ARCH=aarch64 OUTDIR=qnx-out/aarch64   (not run on a target)
+# ARCH defaults to aarch64. Build outputs go to OUTDIR, default /tmp.
+# Built and run on QNX 8.0 x86_64 (QEMU) on Dec 4, 2026, see qnx-run-logs/.
+
+QCC ?= qcc
+ARCH ?= aarch64
+
+ifeq ($(ARCH),aarch64)
+  QCC_TARGET = -Vgcc_ntoaarch64le
+  QNX_AR = ntoaarch64-ar
+else ifeq ($(ARCH),x86_64)
+  QCC_TARGET = -Vgcc_ntox86_64
+  QNX_AR = ntox86_64-ar
+else
+  $(error ARCH must be aarch64 or x86_64, got '$(ARCH)')
+endif
+
+# Use the QNX archiver for the library, not the host ar.
+ifeq ($(origin AR),default)
+  AR = $(QNX_AR)
+endif
+
+CFLAGS ?= -std=c99 -Wall -Wextra -O2 -I src
+# On QNX, pthreads live in libc, so there is no separate -lpthread.
+LDLIBS = -lsocket
+
+OUTDIR ?= /tmp/ig-build-qnx-$(ARCH)
+
+CORE_SRCS = src/pump.c src/monitor.c src/faults.c src/audit.c src/sha256.c src/qnx_platform.c src/http_server.c
+CORE_OBJS = $(CORE_SRCS:src/%.c=$(OUTDIR)/%.o)
+LIB = $(OUTDIR)/libig.a
+DEMO = $(OUTDIR)/infusionguard
+
+TESTS = test_pump test_monitor test_faults test_audit test_sha256 test_platform test_safety test_integration
+TEST_BINS = $(TESTS:%=$(OUTDIR)/%)
+
+.PHONY: all lib tests demo clean
+
+all: lib tests demo
+
+lib: $(LIB)
+
+$(LIB): $(CORE_OBJS)
+	@mkdir -p $(OUTDIR)
+	$(AR) rcs $@ $(CORE_OBJS)
+
+$(OUTDIR)/%.o: src/%.c
+	@mkdir -p $(OUTDIR)
+	$(QCC) $(QCC_TARGET) $(CFLAGS) -c $< -o $@
+
+tests: $(TEST_BINS)
+
+$(OUTDIR)/test_%: tests/test_%.c $(LIB)
+	@mkdir -p $(OUTDIR)
+	$(QCC) $(QCC_TARGET) $(CFLAGS) -I tests $< $(LIB) $(LDLIBS) -o $@
+
+demo: $(DEMO)
+
+$(DEMO): src/main.c src/demo.c $(LIB)
+	@mkdir -p $(OUTDIR)
+	$(QCC) $(QCC_TARGET) $(CFLAGS) src/main.c src/demo.c $(LIB) $(LDLIBS) -o $@
+
+clean:
+	rm -rf $(OUTDIR)

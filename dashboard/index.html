@@ -1,0 +1,144 @@
+<!-- Sangeeta Sinha | VigilAI Solutions LLC -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfusionGuard — Live Pump Monitor</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-text">
+    <h1>InfusionGuard</h1>
+    <p class="subtitle">Live infusion pump safety monitor</p>
+  </div>
+  <img class="group-photo" src="fairies/fairies-together.webp" alt="Seven fairies watching over the pump together" width="192" height="128">
+</header>
+
+<main>
+  <div id="alarm-banner" class="alarm-banner" hidden>
+    <img id="alarm-fairy" src="fairies/fairy-ruby.webp" alt="Ruby fairy on watch during an alarm" width="64" height="85">
+    <div class="alarm-text">
+      <p class="alarm-title">Alarm: <span id="alarm-name">NONE</span></p>
+      <p class="alarm-detail">The pump has halted. Alarm latency: <span id="alarm-latency">0</span> microseconds.</p>
+      <p class="alarm-fault" id="alarm-fault" hidden>Fault: <span id="fault-name">NONE</span></p>
+    </div>
+  </div>
+
+  <p id="connection-note" class="connection-note" hidden>Waiting for pump data. The page will update as soon as new readings arrive.</p>
+
+  <section class="card scene-card" aria-label="Hospital room scene">
+    <h2>The room</h2>
+    <p class="scene-note">Sunny yellow rests on the bed while the pump delivers her infusion. Teal and Lavender watch over her.</p>
+    <div class="scene">
+      <svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Warm hospital room with a bed, an infusion pump on a stand, an IV line, and a wall monitor">
+        <rect x="0" y="0" width="1000" height="250" fill="#fdf6e9"></rect>
+        <rect x="0" y="250" width="1000" height="90" fill="#e6cfae"></rect>
+        <rect x="40" y="25" width="150" height="110" rx="10" fill="#cfeaf2" stroke="#ffffff" stroke-width="6"></rect>
+        <line x1="115" y1="25" x2="115" y2="135" stroke="#ffffff" stroke-width="5"></line>
+        <line x1="40" y1="80" x2="190" y2="80" stroke="#ffffff" stroke-width="5"></line>
+        <circle cx="160" cy="55" r="16" fill="#f4c95d"></circle>
+        <rect x="830" y="40" width="140" height="92" rx="10" fill="#17323a"></rect>
+        <text x="900" y="68" text-anchor="middle" fill="#8fd8e2" font-size="13" font-family="system-ui, sans-serif">Wall monitor</text>
+        <text id="wall-rate" x="900" y="98" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold" font-family="system-ui, sans-serif">—</text>
+        <text id="wall-state" x="900" y="120" text-anchor="middle" fill="#5cc3d1" font-size="13" font-family="system-ui, sans-serif">Waiting</text>
+        <rect x="70" y="150" width="14" height="140" rx="6" fill="#b98a5e"></rect>
+        <rect x="70" y="230" width="560" height="18" rx="6" fill="#b98a5e"></rect>
+        <rect x="84" y="210" width="540" height="24" rx="10" fill="#ffffff" stroke="#d5e8ec" stroke-width="2"></rect>
+        <ellipse cx="150" cy="205" rx="58" ry="18" fill="#ffffff" stroke="#d5e8ec" stroke-width="2"></ellipse>
+        <path d="M220 210 h380 a10 10 0 0 1 10 10 v30 a10 10 0 0 1 -10 10 h-380 a10 10 0 0 1 -10 -10 v-30 a10 10 0 0 1 10 -10 z" fill="#7fc9d1"></path>
+        <path d="M220 210 h380 a10 10 0 0 1 10 10 v8 h-400 v-8 a10 10 0 0 1 10 -10 z" fill="#5cb3bf"></path>
+        <line x1="730" y1="70" x2="730" y2="300" stroke="#8a9aa0" stroke-width="6"></line>
+        <ellipse cx="730" cy="302" rx="42" ry="8" fill="#8a9aa0"></ellipse>
+        <rect x="700" y="52" width="60" height="72" rx="10" fill="#dff3f6" stroke="#8fc9d4" stroke-width="2"></rect>
+        <rect x="700" y="100" width="60" height="24" rx="6" fill="#bfe3e8"></rect>
+        <rect x="695" y="168" width="72" height="58" rx="10" fill="#ffffff" stroke="#8fc9d4" stroke-width="2"></rect>
+        <circle cx="712" cy="186" r="6" fill="#2fa36b"></circle>
+        <rect x="726" y="180" width="28" height="10" rx="4" fill="#d6eef2"></rect>
+        <path id="iv-line" class="iv-line" d="M730 124 C 730 200, 640 208, 540 222 S 400 236, 320 232" fill="none" stroke="#1b9aaa" stroke-width="3"></path>
+      </svg>
+      <img class="fairy-patient" src="fairies/fairy-yellow.webp" alt="Sunny yellow fairy lying on the bed as the patient receiving the infusion" width="84" height="112">
+      <img class="fairy-scene fairy-teal-scene" src="fairies/fairy-teal.webp" alt="Teal fairy standing by the bed" width="84" height="112">
+      <img class="fairy-scene fairy-lavender-scene" src="fairies/fairy-lavender.webp" alt="Lavender fairy hovering by the window" width="64" height="85">
+      <img id="scene-ruby" class="fairy-scene fairy-ruby-scene" src="fairies/fairy-ruby.webp" alt="Ruby fairy on watch by the pump during an alarm" width="84" height="112" hidden>
+      <img id="scene-blue" class="fairy-scene fairy-blue-scene" src="fairies/fairy-blue.webp" alt="Sky blue fairy watching the halted pump" width="84" height="112" hidden>
+    </div>
+  </section>
+
+  <section class="grid">
+    <article class="card rate-card">
+      <h2>Delivery rate</h2>
+      <p class="big-rate"><span id="rate">—</span> <span class="unit">mL per hour</span></p>
+      <p class="rate-lines">Set rate: <span id="set-rate">—</span> mL per hour<br>Max rate: <span id="max-rate">—</span> mL per hour</p>
+
+      <div class="drip-row">
+        <div class="drip-visual" aria-label="Drip visual, speed follows the delivery rate">
+          <svg viewBox="0 0 120 190" width="120" height="190" role="img" aria-label="Droplet falling into a chamber">
+            <rect x="52" y="4" width="16" height="34" rx="6" fill="#bfe3e8"></rect>
+            <circle id="droplet" class="droplet" cx="60" cy="46" r="7" fill="#1b9aaa"></circle>
+            <path d="M28 78 h64 a10 10 0 0 1 10 10 v72 a20 20 0 0 1 -20 20 h-44 a20 20 0 0 1 -20 -20 v-72 a10 10 0 0 1 10 -10 z" fill="#eaf7f9" stroke="#8fc9d4" stroke-width="2"></path>
+            <rect id="chamber-fill" x="30" y="150" width="60" height="28" rx="10" fill="#5cc3d1"></rect>
+            <rect x="28" y="78" width="64" height="10" rx="5" fill="#d6eef2"></rect>
+          </svg>
+          <p class="drip-caption">Drip speed follows the delivery rate.</p>
+        </div>
+        <figure class="guardian">
+          <img id="guardian-img" src="fairies/fairy-teal.webp" alt="Teal fairy watching over the pump" width="110" height="147">
+          <figcaption id="guardian-caption">Teal watches over the pump.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="card graph-card">
+      <h2>Rate over the last minute</h2>
+      <canvas id="rate-graph" width="520" height="220"></canvas>
+      <p class="graph-note">Live graph, rolling window of about the last 60 seconds. The dashed line is the set rate.</p>
+    </article>
+
+    <article class="card totals-card">
+      <h2>Volume and dose</h2>
+      <p class="total-line">Volume delivered: <strong><span id="volume">—</span> mL</strong> of <span id="max-volume">—</span> mL</p>
+      <div class="bar"><div id="volume-bar" class="bar-fill" style="width: 0%"></div></div>
+      <p class="total-line">Dose delivered: <strong><span id="dose">—</span> mg</strong> of <span id="max-dose">—</span> mg</p>
+      <div class="bar"><div id="dose-bar" class="bar-fill" style="width: 0%"></div></div>
+    </article>
+
+    <article class="card status-card">
+      <h2>Pump status</h2>
+      <ul class="lights">
+        <li><span id="light-running" class="light light-green"></span> Running</li>
+        <li><span id="light-halted" class="light light-red"></span> Halted</li>
+        <li><span id="light-alarm" class="light light-amber"></span> Alarm</li>
+      </ul>
+      <p class="status-line">Pump: <strong id="pump-state">—</strong></p>
+      <p class="status-line">Sensor: <strong id="sensor-state">—</strong></p>
+      <p class="status-line">Alarm: <strong id="alarm-state">NONE</strong></p>
+      <p class="status-line">Alarm latency: <strong><span id="latency">—</span> microseconds</strong></p>
+      <p class="status-line">Safety checks run: <strong id="checks">—</strong></p>
+      <p class="status-line">Missed deadlines: <strong id="missed">—</strong></p>
+      <p class="status-line">Tick: <strong id="tick">—</strong></p>
+    </article>
+
+    <article class="card audit-card">
+      <h2>Recent safety log</h2>
+      <div class="audit-row">
+        <img class="audit-fairy" src="fairies/fairy-lavender.webp" alt="Lavender fairy watching the safety log" width="72" height="96">
+        <div class="audit-body">
+          <p class="audit-caption">Lavender watches the log.</p>
+          <ul id="audit-list" class="audit-list">
+            <li class="audit-empty">No log entries yet.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <p>InfusionGuard safety monitor. Readings refresh every 300 milliseconds.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
